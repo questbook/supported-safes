@@ -33,18 +33,14 @@ export class gnosis implements SafeInterface {
 	private getSafeApiChainId(): string {
 		const chainMapping: { [key: number]: string } = {
 			1: 'eth',
-			5: 'gor',
 			10: 'oeth',
 			56: 'bnb',
 			100: 'gno',
-			137: 'matic',
+			137: 'pol',
 			8453: 'base',
 			42161: 'arb1',
 			43114: 'avax',
-			11155111: 'sep',
-			40: 'telos',
-			4689: 'iotex',
-			4690: 'iotex-testnet'
+			11155111: 'sep'
 		}
 		return chainMapping[this.chainId] || 'eth'
 	}
