@@ -1,6 +1,6 @@
 {
   "name": "@questbook/supported-safes",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Questbook supported safes",
   "main": "lib/index",
   "scripts": {
