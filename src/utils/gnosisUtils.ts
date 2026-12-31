@@ -53,7 +53,9 @@ export const createEVMMetaTransactions = async (workspaceId: string, grantAddres
 
 			const rewardAssetDecimals = data.selectedToken.info.decimals
 			const rewardAssetAddress = data.selectedToken.info.tokenAddress
-			const usdToToken = (data.amount / tokenUSDRate).toFixed(data?.selectedToken?.isNative ? data?.selectedToken.info.decimals : rewardAssetDecimals)
+			// Arc's native coin is USDC with 18 decimals. Payouts are in 6-decimal USDC, so round there to avoid paying rounding dust.
+			const precision = workspaceSafeChainId === '5042' ? Math.min(6, rewardAssetDecimals) : rewardAssetDecimals
+			const usdToToken = (data.amount / tokenUSDRate).toFixed(precision)
 			const txData = encodeTransactionData(data.to, (usdToToken.toString()), rewardAssetDecimals, parseInt(workspaceId, 16), grantAddress, data.applicationId)
 			const tx = 
 			{

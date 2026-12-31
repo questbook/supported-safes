@@ -4,6 +4,9 @@ import axios from 'axios';
 import { createEVMMetaTransactions } from '../utils/gnosisUtils';
 import { errorMessage, SafeDetailsInterface, SafeInterface, TokenDetailsInterface } from '../types/Safe';
 
+const ARC_CHAIN_ID = 5042
+const ARC_USDC_ADDRESS = '0x3600000000000000000000000000000000000000'
+
 export class gnosis implements SafeInterface {
 
 	chainId: number;
@@ -37,12 +40,18 @@ export class gnosis implements SafeInterface {
 			56: 'bnb',
 			100: 'gno',
 			137: 'pol',
+			5042: 'arc',
 			8453: 'base',
 			42161: 'arb1',
 			43114: 'avax',
 			11155111: 'sep'
 		}
-		return chainMapping[this.chainId] || 'eth'
+		const chain = chainMapping[this.chainId]
+		// Never fall back to another chain: the same address there can have different owners.
+		if (!chain) {
+			throw new Error(`Safe API does not support chain ${this.chainId}`)
+		}
+		return chain
 	}
 
 	// Helper method to get Safe API base URL
@@ -104,7 +113,6 @@ export class gnosis implements SafeInterface {
 					const nonceResponse = await axios.get(pendingTxUrl, {
 						headers: this.getSafeApiHeaders()
 					})
-					console.log(nonceResponse, 'Nonce response')
 					if (nonceResponse.data?.count === 0) break
 					++nextNonce
 
@@ -375,7 +383,11 @@ export class gnosis implements SafeInterface {
 		const response = await axios.get(gnosisUrl, {
 			headers: this.getSafeApiHeaders()
 		})
-		const tokensFetched = response.data.items
+		let tokensFetched = response.data.items
+		if (this.chainId === ARC_CHAIN_ID && tokensFetched.some((token: any) => token.tokenInfo?.type === 'NATIVE_TOKEN')) {
+			// Arc's USDC contract is a second view of the native USDC balance, so keep only one of them.
+			tokensFetched = tokensFetched.filter((token: any) => token.tokenInfo?.address?.toLowerCase() !== ARC_USDC_ADDRESS || token.tokenInfo?.type === 'NATIVE_TOKEN')
+		}
 		const celoTokensUSDRateMapping = await (await getCeloTokenUSDRate()).data;
 		Promise.all(
 			tokensFetched.filter((token: any) => token.tokenInfo).map((token: any) => {

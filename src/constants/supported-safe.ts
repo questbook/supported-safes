@@ -1,4 +1,5 @@
 import { ArbitrumMainnet } from "../chains/arbitrum-mainnet"
+import { ArcMainnet } from "../chains/arc-mainnet"
 import { AuroraMainnet } from "../chains/aurora-mainnet"
 import { AvalancheMainnet } from "../chains/avalanche-mainnet"
 import { BaseMainnet } from "../chains/base-mainnet"
@@ -63,6 +64,12 @@ const SupportedSafesInfo: {[chainId: number]: {name: string, chainId: number, rp
         chainId: 8453,
         rpcURL: "https://safe-transaction-base.safe.global/",
         class: BaseMainnet,
+    },
+    5042: {
+        name: "Arc",
+        chainId: 5042,
+        rpcURL: "https://api.safe.global/tx-service/arc/",
+        class: ArcMainnet,
     },
     73799: {
         name: "Energy Web Volta",
